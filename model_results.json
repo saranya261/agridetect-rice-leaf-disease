@@ -1,0 +1,15 @@
+{
+  "hybrid_accuracy": 89.58,
+  "single_accuracy": 83.36,
+  "improvement": 6.22,
+  "class_names": [
+    "Bacterial Leaf Blight",
+    "Brown Spot",
+    "Healthy Rice Leaf",
+    "Leaf Blast",
+    "Leaf scald",
+    "Narrow Brown Leaf Spot",
+    "Rice Hispa",
+    "Sheath Blight"
+  ]
+}
