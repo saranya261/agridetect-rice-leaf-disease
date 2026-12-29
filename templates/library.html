@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library - AgriDetect AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #10b981;
+      --primary-dark: #047857;
+      --primary-light: #d1fae5;
+      --bg-color: #f8fafc;
+      --surface: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 280px;
+      background: var(--surface);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      padding: 24px;
+      position: fixed;
+      height: 100vh;
+      z-index: 100;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .sidebar.closed { transform: translateX(-100%); }
+
+    .brand {
+      display: flex; align-items: center; gap: 12px;
+      font-family: 'Outfit', sans-serif; font-size: 1.5rem;
+      font-weight: 700; color: var(--primary-dark);
+      text-decoration: none; margin-bottom: 40px;
+      padding-right: 40px;
+    }
+
+    .nav-items { display: flex; flex-direction: column; gap: 8px; }
+
+    .nav-link {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 16px; border-radius: 12px;
+      color: var(--text-muted); text-decoration: none;
+      font-weight: 500; transition: var(--transition);
+    }
+
+    .nav-link:hover, .nav-link.active {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .nav-link svg { width: 20px; height: 20px; }
+
+    .user-profile {
+      margin-top: auto; display: flex; align-items: center;
+      gap: 12px; padding: 16px; background: var(--bg-color);
+      border-radius: 12px; border: 1px solid var(--border-color);
+    }
+
+    .avatar {
+      width: 40px; height: 40px; background: var(--primary);
+      color: white; border-radius: 50%; display: flex;
+      align-items: center; justify-content: center;
+      font-weight: 600; font-family: 'Outfit', sans-serif;
+    }
+
+    .user-info h4 { font-size: 0.875rem; color: var(--text-main); margin-bottom: 2px; }
+    .user-info p  { font-size: 0.75rem; color: var(--text-muted); }
+
+    /* ── Main ── */
+    .main-content {
+      flex: 1; margin-left: 280px;
+      padding: 40px;
+      display: flex; flex-direction: column; align-items: center;
+      transition: margin-left 0.3s ease;
+    }
+
+    .main-content.expanded { margin-left: 0; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Page Header ── */
+    .page-header {
+      width: 100%; max-width: 1100px;
+      margin-bottom: 32px;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .page-header h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2rem; color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .page-header p { color: var(--text-muted); }
+
+    /* ── Search Bar ── */
+    .search-bar {
+      width: 100%; max-width: 1100px;
+      margin-bottom: 32px;
+      animation: fadeIn 0.4s ease;
+      position: relative;
+    }
+
+    .search-bar input {
+      width: 100%; padding: 14px 20px 14px 48px;
+      border: 1px solid var(--border-color);
+      border-radius: 14px; font-size: 0.95rem;
+      font-family: 'Inter', sans-serif;
+      background: white; outline: none;
+      transition: var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-bar input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(16,185,129,0.15);
+    }
+
+    .search-bar svg {
+      position: absolute; left: 16px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted); width: 20px; height: 20px;
+    }
+
+    /* ── Section Title ── */
+    .section-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.3rem; color: var(--text-main);
+      margin-bottom: 16px;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    /* ── Library Sections ── */
+    .library-container {
+      width: 100%; max-width: 1100px;
+      display: flex; flex-direction: column; gap: 40px;
+    }
+
+    /* ── Crops Section ── */
+    .crops-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .crop-card {
+      background: white;
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 20px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .crop-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+
+    .crop-emoji {
+      font-size: 40px;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .crop-name {
+      font-weight: 600; font-size: 0.9rem;
+      color: var(--text-main); margin-bottom: 4px;
+    }
+
+    .crop-desc {
+      font-size: 0.75rem; color: var(--text-muted);
+    }
+
+    /* ── Disease Cards ── */
+    .disease-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .disease-card {
+      background: white;
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .disease-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+
+    .disease-img {
+      width: 100%; height: 140px;
+      object-fit: cover;
+      background: var(--bg-color);
+      display: flex; align-items: center;
+      justify-content: center; font-size: 3rem;
+    }
+
+    .disease-body { padding: 14px; }
+
+    .disease-name {
+      font-weight: 700; font-size: 0.9rem;
+      color: var(--text-main); margin-bottom: 4px;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .disease-tag {
+      display: inline-flex; align-items: center;
+      gap: 4px; padding: 3px 10px;
+      border-radius: 9999px;
+      font-size: 0.7rem; font-weight: 600;
+    }
+
+    .tag-fungal   { background: #fef9c3; color: #854d0e; }
+    .tag-bacterial{ background: #fee2e2; color: #dc2626; }
+    .tag-insect   { background: #ede9fe; color: #6d28d9; }
+    .tag-healthy  { background: #dcfce7; color: #166534; }
+
+    /* ── Cultivation Tips ── */
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .tip-card {
+      background: white;
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 20px;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: var(--shadow-sm);
+      display: flex; gap: 16px; align-items: flex-start;
+    }
+
+    .tip-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+
+    .tip-icon-box {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      display: flex; align-items: center;
+      justify-content: center; font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .tip-title {
+      font-weight: 700; font-size: 0.95rem;
+      color: var(--text-main); margin-bottom: 4px;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .tip-desc {
+      font-size: 0.82rem; color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .tip-steps {
+      margin-top: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tip-steps.open { display: flex; }
+
+    .tip-step {
+      display: flex; gap: 8px; align-items: flex-start;
+      font-size: 0.8rem; color: var(--text-main);
+      padding: 6px 10px;
+      background: var(--bg-color);
+      border-radius: 8px;
+    }
+
+    .tip-step-num {
+      width: 20px; height: 20px;
+      background: var(--primary); color: white;
+      border-radius: 50%; display: flex;
+      align-items: center; justify-content: center;
+      font-size: 0.7rem; font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* ── Alert Cards ── */
+    .alert-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .alert-card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      border-left: 5px solid;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+      cursor: default;
+    }
+
+    .alert-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .alert-card.red    { border-color: #dc2626; background: #fef2f2; }
+    .alert-card.amber  { border-color: #d97706; background: #fffbeb; }
+    .alert-card.green  { border-color: #16a34a; background: #f0fdf4; }
+    .alert-card.blue   { border-color: #2563eb; background: #eff6ff; }
+
+    .alert-top {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .alert-icon { font-size: 24px; }
+
+    .alert-title {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700; font-size: 1rem;
+    }
+
+    .alert-card.red   .alert-title { color: #dc2626; }
+    .alert-card.amber .alert-title { color: #d97706; }
+    .alert-card.green .alert-title { color: #16a34a; }
+    .alert-card.blue  .alert-title { color: #2563eb; }
+
+    .alert-season {
+      font-size: 0.75rem; font-weight: 600;
+      padding: 2px 10px; border-radius: 9999px;
+      margin-left: auto;
+    }
+
+    .alert-card.red   .alert-season { background:#fee2e2; color:#dc2626; }
+    .alert-card.amber .alert-season { background:#fef3c7; color:#d97706; }
+    .alert-card.green .alert-season { background:#dcfce7; color:#16a34a; }
+    .alert-card.blue  .alert-season { background:#dbeafe; color:#2563eb; }
+
+    .alert-desc {
+      font-size: 0.85rem; color: var(--text-muted);
+      line-height: 1.6; margin-bottom: 12px;
+    }
+
+    .alert-signs {
+      display: flex; flex-direction: column; gap: 5px;
+    }
+
+    .alert-sign {
+      font-size: 0.8rem; color: var(--text-main);
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    /* ── Detail Modal ── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 9000; display: none;
+      align-items: center; justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: white; border-radius: 20px;
+      padding: 32px; max-width: 600px; width: 100%;
+      max-height: 85vh; overflow-y: auto;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .modal-header {
+      display: flex; align-items: center;
+      justify-content: space-between; margin-bottom: 20px;
+    }
+
+    .modal-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.5rem; color: var(--text-main);
+    }
+
+    .modal-close {
+      width: 32px; height: 32px; border-radius: 50%;
+      border: 1px solid var(--border-color);
+      background: white; cursor: pointer;
+      font-size: 16px; display: flex;
+      align-items: center; justify-content: center;
+      transition: var(--transition);
+    }
+
+    .modal-close:hover { background: #fee2e2; color: #dc2626; }
+
+    .modal-section {
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 12px; padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .modal-section h4 {
+      font-size: 0.875rem; font-weight: 600;
+      color: var(--text-main); margin-bottom: 8px;
+    }
+
+    .modal-section p {
+      font-size: 0.875rem; color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .modal-section ul {
+      list-style: none; padding: 0;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+
+    .modal-section li {
+      font-size: 0.875rem; color: var(--text-muted);
+      display: flex; align-items: flex-start; gap: 8px;
+    }
+
+    .modal-section li::before {
+      content: "✓";
+      color: var(--primary); font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .main-content { margin-left: 0; padding: 20px; }
+      .crops-grid { grid-template-columns: repeat(2, 1fr); }
+      .disease-grid { grid-template-columns: repeat(2, 1fr); }
+      .tips-grid { grid-template-columns: 1fr; }
+      .alert-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 500px) {
+      .crops-grid { grid-template-columns: repeat(2, 1fr); }
+      .disease-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Toggle Button -->
+<button id="sidebar-toggle" onclick="toggleSidebar()" style="
+  position:fixed;top:16px;left:16px;z-index:200;
+  width:40px;height:40px;border-radius:10px;
+  background:var(--primary);border:none;cursor:pointer;
+  display:none;align-items:center;justify-content:center;
+  box-shadow:0 4px 12px rgba(16,185,129,0.4);
+">
+  <svg width="20" height="20" fill="none" stroke="white" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+  </svg>
+</button>
+
+<!-- Overlay -->
+<div id="sidebar-overlay" onclick="closeSidebar()" style="
+  position:fixed;inset:0;background:rgba(0,0,0,0.3);
+  z-index:99;display:none;
+"></div>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <button onclick="closeSidebar()" style="
+    position:absolute;top:16px;right:16px;
+    width:32px;height:32px;border-radius:8px;
+    border:1px solid var(--border-color);
+    background:var(--bg-color);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;color:var(--text-muted);
+  " onmouseover="this.style.background='#fee2e2';this.style.color='#dc2626'"
+     onmouseout="this.style.background='var(--bg-color)';this.style.color='var(--text-muted)'">✕
+  </button>
+
+  <a href="/" class="brand">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="28" height="28">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+    </svg>
+    AgriDetect
+  </a>
+
+  <nav class="nav-items">
+    <a href="/dashboard" class="nav-link">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      Dashboard
+    </a>
+    <a href="/weather-page" class="nav-link">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+      Weather
+    </a>
+    <a href="/history" class="nav-link">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      History
+    </a>
+    <a href="/library" class="nav-link active">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+      Library
+    </a>
+    <a href="/market" class="nav-link">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      Market Prices
+    </a>
+    <a href="/shops" class="nav-link">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      Nearby Shops
+    </a>
+    <a href="/settings" class="nav-link">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      Settings
+    </a>
+  </nav>
+
+  <div class="user-profile">
+    <div class="avatar">FR</div>
+    <div class="user-info">
+      <h4>Farmer User</h4>
+      <p>Premium Account</p>
+    </div>
+  </div>
+</aside>
+
+<!-- Main -->
+<main class="main-content" id="main-content">
+
+  <!-- Header -->
+  <div class="page-header">
+    <h1>📚 Library</h1>
+    <p>Your complete rice farming knowledge base</p>
+  </div>
+
+  <!-- Search -->
+  <div class="search-bar">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+    </svg>
+    <input type="text" id="searchInput" placeholder="Search crops, diseases, tips..."
+      oninput="searchLibrary(this.value)">
+  </div>
+
+  <div class="library-container">
+
+    <!-- ── Section 1: Crops ── -->
+    <div id="section-crops">
+      <div class="section-title">🌾 Crops</div>
+      <div class="crops-grid" id="cropsGrid">
+
+        <div class="crop-card" onclick="openCropModal('rice')">
+          <span class="crop-emoji">🌾</span>
+          <div class="crop-name">Rice (Paddy)</div>
+          <div class="crop-desc">Kharif & Rabi season</div>
+        </div>
+
+        <div class="crop-card" onclick="openCropModal('wheat')">
+          <span class="crop-emoji">🌿</span>
+          <div class="crop-name">Wheat</div>
+          <div class="crop-desc">Rabi season crop</div>
+        </div>
+
+        <div class="crop-card" onclick="openCropModal('maize')">
+          <span class="crop-emoji">🌽</span>
+          <div class="crop-name">Maize (Corn)</div>
+          <div class="crop-desc">Kharif season crop</div>
+        </div>
+
+        <div class="crop-card" onclick="openCropModal('sugarcane')">
+          <span class="crop-emoji">🎋</span>
+          <div class="crop-name">Sugarcane</div>
+          <div class="crop-desc">Year-round crop</div>
+        </div>
+
+        <div class="crop-card" onclick="openCropModal('cotton')">
+          <span class="crop-emoji">☁️</span>
+          <div class="crop-name">Cotton</div>
+          <div class="crop-desc">Kharif season crop</div>
+        </div>
+
+        <div class="crop-card" onclick="openCropModal('soybean')">
+          <span class="crop-emoji">🫘</span>
+          <div class="crop-name">Soybean</div>
+          <div class="crop-desc">Kharif season crop</div>
+        </div>
+
+        <div class="crop-card" onclick="openCropModal('groundnut')">
+          <span class="crop-emoji">🥜</span>
+          <div class="crop-name">Groundnut</div>
+          <div class="crop-desc">Kharif & Rabi season</div>
+        </div>
+
+        <div class="crop-card" onclick="openCropModal('tomato')">
+          <span class="crop-emoji">🍅</span>
+          <div class="crop-name">Tomato</div>
+          <div class="crop-desc">Year-round vegetable</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── Section 2: Pests & Diseases ── -->
+    <div id="section-diseases">
+      <div class="section-title">🦠 Pests & Diseases</div>
+      <div class="disease-grid" id="diseasesGrid">
+
+        <div class="disease-card" onclick="openDiseaseModal('blast')">
+          <div class="disease-img">🍃</div>
+          <div class="disease-body">
+            <div class="disease-name">Leaf Blast</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;">
+              <span class="disease-tag tag-fungal">🍄 Fungal</span>
+              <span style="font-size:0.75rem;color:var(--text-muted);">High Risk</span>
+            </div>
+            <p style="font-size:0.78rem;color:var(--text-muted);margin-top:8px;line-height:1.5;">
+              Diamond-shaped lesions on leaves. Most destructive rice disease worldwide.
+            </p>
+          </div>
+        </div>
+
+        <div class="disease-card" onclick="openDiseaseModal('blight')">
+          <div class="disease-img">🌿</div>
+          <div class="disease-body">
+            <div class="disease-name">Bacterial Leaf Blight</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;">
+              <span class="disease-tag tag-bacterial">🦠 Bacterial</span>
+              <span style="font-size:0.75rem;color:var(--text-muted);">High Risk</span>
+            </div>
+            <p style="font-size:0.78rem;color:var(--text-muted);margin-top:8px;line-height:1.5;">
+              Yellow-white stripes on leaf margins. Spreads fast in rainy season.
+            </p>
+          </div>
+        </div>
+
+        <div class="disease-card" onclick="openDiseaseModal('brownspot')">
+          <div class="disease-img">🍂</div>
+          <div class="disease-body">
+            <div class="disease-name">Brown Spot</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;">
+              <span class="disease-tag tag-fungal">🍄 Fungal</span>
+              <span style="font-size:0.75rem;color:var(--text-muted);">Medium Risk</span>
+            </div>
+            <p style="font-size:0.78rem;color:var(--text-muted);margin-top:8px;line-height:1.5;">
+              Oval brown spots with yellow halo. Common in nutrient-deficient soils.
+            </p>
+          </div>
+        </div>
+
+        <div class="disease-card" onclick="openDiseaseModal('hispa')">
+          <div class="disease-img">🐛</div>
+          <div class="disease-body">
+            <div class="disease-name">Rice Hispa</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;">
+              <span class="disease-tag tag-insect">🐞 Insect</span>
+              <span style="font-size:0.75rem;color:var(--text-muted);">Medium Risk</span>
+            </div>
+            <p style="font-size:0.78rem;color:var(--text-muted);margin-top:8px;line-height:1.5;">
+              White streaks on leaves caused by beetle scraping. Visible in wet season.
+            </p>
+          </div>
+        </div>
+
+        <div class="disease-card" onclick="openDiseaseModal('sheath')">
+          <div class="disease-img">🌱</div>
+          <div class="disease-body">
+            <div class="disease-name">Sheath Blight</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;">
+              <span class="disease-tag tag-fungal">🍄 Fungal</span>
+              <span style="font-size:0.75rem;color:var(--text-muted);">High Risk</span>
+            </div>
+            <p style="font-size:0.78rem;color:var(--text-muted);margin-top:8px;line-height:1.5;">
+              Grey lesions on leaf sheath near waterline. Common in dense planting.
+            </p>
+          </div>
+        </div>
+
+        <div class="disease-card" onclick="openDiseaseModal('healthy')">
+          <div class="disease-img">💚</div>
+          <div class="disease-body">
+            <div class="disease-name">Healthy Rice Leaf</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;">
+              <span class="disease-tag tag-healthy">✅ Healthy</span>
+              <span style="font-size:0.75rem;color:var(--text-muted);">No Risk</span>
+            </div>
+            <p style="font-size:0.78rem;color:var(--text-muted);margin-top:8px;line-height:1.5;">
+              Uniform bright green, no spots or lesions. Continue current practices.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── Section 3: Cultivation Tips ── -->
+    <div id="section-tips">
+      <div class="section-title">🌱 Cultivation Tips</div>
+      <div class="tips-grid" id="tipsGrid">
+
+        <div class="tip-card" onclick="toggleTip(this)">
+          <div class="tip-icon-box" style="background:#dcfce7;">🌊</div>
+          <div style="flex:1;">
+            <div class="tip-title">Water Management</div>
+            <div class="tip-desc">Proper irrigation scheduling for maximum yield and disease prevention.</div>
+            <div class="tip-steps">
+              <div class="tip-step"><div class="tip-step-num">1</div>Maintain 2-5 cm water level during vegetative stage</div>
+              <div class="tip-step"><div class="tip-step-num">2</div>Drain field 10 days before harvest for easy reaping</div>
+              <div class="tip-step"><div class="tip-step-num">3</div>Avoid waterlogging — drains field every 10-14 days</div>
+              <div class="tip-step"><div class="tip-step-num">4</div>Use Alternate Wetting and Drying (AWD) to save 30% water</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tip-card" onclick="toggleTip(this)">
+          <div class="tip-icon-box" style="background:#fef9c3;">🌱</div>
+          <div style="flex:1;">
+            <div class="tip-title">Seed Selection & Treatment</div>
+            <div class="tip-desc">Choose certified seeds and treat before sowing for disease-free crops.</div>
+            <div class="tip-steps">
+              <div class="tip-step"><div class="tip-step-num">1</div>Use certified disease-free seeds from government centers</div>
+              <div class="tip-step"><div class="tip-step-num">2</div>Treat seeds with Carbendazim 2g/kg before sowing</div>
+              <div class="tip-step"><div class="tip-step-num">3</div>Float seeds in salt water — remove those that float</div>
+              <div class="tip-step"><div class="tip-step-num">4</div>Soak seeds 24 hrs before sowing for better germination</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tip-card" onclick="toggleTip(this)">
+          <div class="tip-icon-box" style="background:#dbeafe;">🧪</div>
+          <div style="flex:1;">
+            <div class="tip-title">Fertilizer Application</div>
+            <div class="tip-desc">Balanced nutrition schedule for healthy crop growth and yield.</div>
+            <div class="tip-steps">
+              <div class="tip-step"><div class="tip-step-num">1</div>Apply basal dose of NPK at transplanting</div>
+              <div class="tip-step"><div class="tip-step-num">2</div>Top dress Urea at 21 days and 42 days after transplanting</div>
+              <div class="tip-step"><div class="tip-step-num">3</div>Apply Zinc Sulphate 25 kg/ha if zinc deficiency noticed</div>
+              <div class="tip-step"><div class="tip-step-num">4</div>Do not over-apply nitrogen — increases blast disease risk</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tip-card" onclick="toggleTip(this)">
+          <div class="tip-icon-box" style="background:#ede9fe;">📏</div>
+          <div style="flex:1;">
+            <div class="tip-title">Plant Spacing & Transplanting</div>
+            <div class="tip-desc">Correct spacing prevents disease spread and improves air circulation.</div>
+            <div class="tip-steps">
+              <div class="tip-step"><div class="tip-step-num">1</div>Maintain 20×15 cm spacing for high-yielding varieties</div>
+              <div class="tip-step"><div class="tip-step-num">2</div>Transplant 2-3 seedlings per hill for better tillering</div>
+              <div class="tip-step"><div class="tip-step-num">3</div>Avoid deep transplanting — keep 2-3 cm depth only</div>
+              <div class="tip-step"><div class="tip-step-num">4</div>Wide spacing reduces Sheath Blight disease risk by 40%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tip-card" onclick="toggleTip(this)">
+          <div class="tip-icon-box" style="background:#fce7f3;">🌾</div>
+          <div style="flex:1;">
+            <div class="tip-title">Harvesting Best Practices</div>
+            <div class="tip-desc">Right time and method of harvest ensures maximum grain quality.</div>
+            <div class="tip-steps">
+              <div class="tip-step"><div class="tip-step-num">1</div>Harvest when 80-85% of grains turn golden yellow</div>
+              <div class="tip-step"><div class="tip-step-num">2</div>Drain field 10 days before harvest</div>
+              <div class="tip-step"><div class="tip-step-num">3</div>Avoid harvesting in rain — grain moisture increases</div>
+              <div class="tip-step"><div class="tip-step-num">4</div>Dry grains to 14% moisture before storage</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tip-card" onclick="toggleTip(this)">
+          <div class="tip-icon-box" style="background:#ffedd5;">🐛</div>
+          <div style="flex:1;">
+            <div class="tip-title">Pest Management</div>
+            <div class="tip-desc">Integrated pest management to reduce chemical use and costs.</div>
+            <div class="tip-steps">
+              <div class="tip-step"><div class="tip-step-num">1</div>Install light traps to monitor and reduce insect population</div>
+              <div class="tip-step"><div class="tip-step-num">2</div>Use neem-based pesticides as first line of defence</div>
+              <div class="tip-step"><div class="tip-step-num">3</div>Apply chemical pesticides only when pest count exceeds threshold</div>
+              <div class="tip-step"><div class="tip-step-num">4</div>Avoid spraying during flowering stage — kills pollinators</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── Section 4: Pest & Disease Alerts ── -->
+    <div id="section-alerts">
+      <div class="section-title">⚠️ Pest & Disease Alerts</div>
+      <div class="alert-grid" id="alertsGrid">
+
+        <div class="alert-card red">
+          <div class="alert-top">
+            <span class="alert-icon">🔴</span>
+            <div>
+              <div class="alert-title">Leaf Blast Alert</div>
+              <div style="font-size:0.75rem;color:#dc2626;">High Risk — Act Immediately</div>
+            </div>
+            <span class="alert-season">Kharif 2026</span>
+          </div>
+          <p class="alert-desc">
+            High humidity levels (>85%) and temperatures between 24-28°C create perfect conditions for Leaf Blast outbreak. Andhra Pradesh and Telangana farmers should be on high alert.
+          </p>
+          <div class="alert-signs">
+            <div class="alert-sign">🔴 Watch for diamond-shaped lesions on leaves</div>
+            <div class="alert-sign">🔴 Check nodes for black discoloration</div>
+            <div class="alert-sign">✅ Apply Tricyclazole preventively</div>
+            <div class="alert-sign">✅ Reduce nitrogen fertilizer application</div>
+          </div>
+        </div>
+
+        <div class="alert-card amber">
+          <div class="alert-top">
+            <span class="alert-icon">🟡</span>
+            <div>
+              <div class="alert-title">Brown Planthopper Warning</div>
+              <div style="font-size:0.75rem;color:#d97706;">Medium Risk — Monitor Closely</div>
+            </div>
+            <span class="alert-season">Jul–Sep</span>
+          </div>
+          <p class="alert-desc">
+            Brown Planthopper (BPH) populations are rising in coastal districts. Dense planting and excessive nitrogen increase vulnerability. Check base of plants regularly.
+          </p>
+          <div class="alert-signs">
+            <div class="alert-sign">🟡 Yellowing patches in circular pattern (hopperburn)</div>
+            <div class="alert-sign">🟡 Brown insects at base of plant stems</div>
+            <div class="alert-sign">✅ Use Buprofezin or Imidacloprid spray</div>
+            <div class="alert-sign">✅ Avoid excessive nitrogen fertilizer</div>
+          </div>
+        </div>
+
+        <div class="alert-card blue">
+          <div class="alert-top">
+            <span class="alert-icon">🔵</span>
+            <div>
+              <div class="alert-title">Sheath Blight Season</div>
+              <div style="font-size:0.75rem;color:#2563eb;">Seasonal — Preventive Action Needed</div>
+            </div>
+            <span class="alert-season">Aug–Oct</span>
+          </div>
+          <p class="alert-desc">
+            Sheath Blight season begins in August with rising humidity. Farmers using dense planting or high nitrogen should apply preventive fungicide now before symptoms appear.
+          </p>
+          <div class="alert-signs">
+            <div class="alert-sign">🔵 Check leaf sheath near waterline for grey lesions</div>
+            <div class="alert-sign">🔵 Look for white cotton-like fungal growth</div>
+            <div class="alert-sign">✅ Apply Hexaconazole or Validamycin</div>
+            <div class="alert-sign">✅ Drain field periodically to reduce humidity</div>
+          </div>
+        </div>
+
+        <div class="alert-card green">
+          <div class="alert-top">
+            <span class="alert-icon">🟢</span>
+            <div>
+              <div class="alert-title">Good Crop Conditions</div>
+              <div style="font-size:0.75rem;color:#16a34a;">Low Risk — Continue Monitoring</div>
+            </div>
+            <span class="alert-season">Current</span>
+          </div>
+          <p class="alert-desc">
+            Current weather conditions in most regions are favorable for rice growth. Moderate temperatures and adequate rainfall support healthy crop development. Maintain routine field inspection.
+          </p>
+          <div class="alert-signs">
+            <div class="alert-sign">🟢 Continue weekly field inspection</div>
+            <div class="alert-sign">🟢 Maintain recommended fertilizer schedule</div>
+            <div class="alert-sign">🟢 Keep irrigation at recommended levels</div>
+            <div class="alert-sign">🟢 Document any unusual symptoms early</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- Crop Detail Modal -->
+<div class="modal-overlay" id="cropModal" onclick="closeModal('cropModal', event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="cropModalTitle">Crop</h2>
+      <button class="modal-close" onclick="document.getElementById('cropModal').classList.remove('open')">✕</button>
+    </div>
+    <div id="cropModalBody"></div>
+  </div>
+</div>
+
+<!-- Disease Detail Modal -->
+<div class="modal-overlay" id="diseaseModal" onclick="closeModal('diseaseModal', event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="diseaseModalTitle">Disease</h2>
+      <button class="modal-close" onclick="document.getElementById('diseaseModal').classList.remove('open')">✕</button>
+    </div>
+    <div id="diseaseModalBody"></div>
+  </div>
+</div>
+
+<script>
+  // ── Sidebar ──
+  let sidebarOpen = true;
+
+  function toggleSidebar() { sidebarOpen ? closeSidebar() : openSidebar(); }
+
+  function openSidebar() {
+    sidebarOpen = true;
+    document.getElementById('sidebar').classList.remove('closed');
+    document.getElementById('sidebar-toggle').style.display = 'none';
+    document.getElementById('sidebar-overlay').style.display = 'none';
+    document.getElementById('main-content').style.marginLeft = '280px';
+  }
+
+  function closeSidebar() {
+    sidebarOpen = false;
+    document.getElementById('sidebar').classList.add('closed');
+    document.getElementById('sidebar-toggle').style.display = 'flex';
+    document.getElementById('sidebar-overlay').style.display = 'block';
+    document.getElementById('main-content').style.marginLeft = '0';
+  }
+
+  // ── Profile ──
+  function loadProfileSidebar() {
+    const p = JSON.parse(localStorage.getItem('agri_profile') || '{}');
+    const nameEl   = document.querySelector('.user-info h4');
+    const subEl    = document.querySelector('.user-info p');
+    const avatarEl = document.querySelector('.avatar');
+    if (nameEl && p.name) nameEl.textContent = p.name;
+    if (subEl  && p.location) subEl.textContent = p.location;
+    if (avatarEl && p.name) {
+      const parts = p.name.trim().split(' ');
+      avatarEl.textContent = (parts.length >= 2
+        ? parts[0][0] + parts[1][0]
+        : p.name.substring(0, 2)).toUpperCase();
+    }
+  }
+
+  // ── Toggle Cultivation Tips ──
+  function toggleTip(card) {
+    const steps = card.querySelector('.tip-steps');
+    if (steps) steps.classList.toggle('open');
+  }
+
+  // ── Search ──
+  function searchLibrary(query) {
+    const q = query.toLowerCase();
+    const sections = ['crops', 'diseases', 'tips', 'alerts'];
+    sections.forEach(s => {
+      const grid = document.getElementById(s + 'Grid');
+      if (!grid) return;
+      const cards = grid.children;
+      Array.from(cards).forEach(card => {
+        const text = card.textContent.toLowerCase();
+        card.style.display = text.includes(q) ? '' : 'none';
+      });
+    });
+  }
+
+  // ── Crop Data ──
+  const CROP_DATA = {
+    rice: {
+      emoji: '🌾', name: 'Rice (Paddy)',
+      season: 'Kharif (June–November) & Rabi (November–April)',
+      duration: '90–150 days depending on variety',
+      soil: 'Clay or clay-loam soil with good water retention',
+      water: '1200–2000 mm total water requirement',
+      temp: '20–35°C optimal temperature range',
+      varieties: ['IR-64', 'Swarna', 'MTU-7029', 'BPT-5204 (Sona Masuri)', 'Pusa Basmati 1121'],
+      diseases: ['Leaf Blast', 'Bacterial Leaf Blight', 'Brown Spot', 'Sheath Blight', 'Rice Hispa'],
+      tips: [
+        'Use certified seeds from government agencies',
+        'Maintain 2-5 cm water depth during vegetative stage',
+        'Apply NPK in 3 split doses for best results',
+        'Inspect field weekly for early disease detection',
+        'Harvest when 80-85% grains turn golden yellow'
+      ]
+    },
+    wheat: {
+      emoji: '🌿', name: 'Wheat',
+      season: 'Rabi (October–March)',
+      duration: '110–130 days',
+      soil: 'Well-drained loamy soil',
+      water: '450–650 mm total water requirement',
+      temp: '15–25°C optimal temperature range',
+      varieties: ['HD-2967', 'GW-322', 'PBW-343', 'WH-542'],
+      diseases: ['Rust (Yellow, Brown, Black)', 'Powdery Mildew', 'Karnal Bunt'],
+      tips: [
+        'Sow between October 15 – November 15 for best yield',
+        'First irrigation at Crown Root Initiation (21 days)',
+        'Apply 120 kg Nitrogen per hectare in split doses',
+        'Monitor for Yellow Rust from February onwards'
+      ]
+    },
+    maize: {
+      emoji: '🌽', name: 'Maize (Corn)',
+      season: 'Kharif (June–October)',
+      duration: '80–110 days',
+      soil: 'Well-drained sandy loam to loam soil',
+      water: '500–800 mm total water requirement',
+      temp: '18–32°C optimal temperature range',
+      varieties: ['DHM-117', 'NK-6240', 'DKC-9144', 'Ganga-11'],
+      diseases: ['Fall Armyworm', 'Maize Streak Virus', 'Northern Leaf Blight'],
+      tips: [
+        'Plant with 60×25 cm spacing for optimum yield',
+        'Apply starter fertilizer at sowing for early growth',
+        'Control weeds in first 30 days — critical period',
+        'Watch for Fall Armyworm in whorl stage'
+      ]
+    },
+    sugarcane: {
+      emoji: '🎋', name: 'Sugarcane',
+      season: 'Year-round (October–March planting preferred)',
+      duration: '10–12 months',
+      soil: 'Deep, well-drained loamy soil',
+      water: '1500–2500 mm total water requirement',
+      temp: '20–38°C optimal temperature range',
+      varieties: ['Co-86032', 'Co-0238', 'CoJ-64', 'CoC-671'],
+      diseases: ['Red Rot', 'Smut', 'Wilt', 'Ratoon Stunting Disease'],
+      tips: [
+        'Use disease-free setts (seed pieces) for planting',
+        'Plant with 90 cm row spacing for mechanized harvesting',
+        'Trash mulching reduces water requirement by 30%',
+        'Harvest at 10-12 months for maximum sugar content'
+      ]
+    },
+    cotton: {
+      emoji: '☁️', name: 'Cotton',
+      season: 'Kharif (May–June planting)',
+      duration: '150–180 days',
+      soil: 'Deep black cotton soil (Vertisols)',
+      water: '700–1300 mm total water requirement',
+      temp: '21–35°C optimal temperature range',
+      varieties: ['Bt Cotton hybrids', 'MCU-5', 'Suraj', 'LRA-5166'],
+      diseases: ['Bollworm', 'Aphids', 'Whitefly', 'Cotton Leaf Curl Virus'],
+      tips: [
+        'Use Bt cotton for bollworm resistance',
+        'Install 5 pheromone traps per hectare for monitoring',
+        'Maintain 67×45 cm spacing for proper air circulation',
+        'Avoid irrigation during boll opening period'
+      ]
+    },
+    soybean: {
+      emoji: '🫘', name: 'Soybean',
+      season: 'Kharif (June–July planting)',
+      duration: '90–120 days',
+      soil: 'Well-drained loamy soil with good organic matter',
+      water: '450–700 mm total water requirement',
+      temp: '20–30°C optimal temperature range',
+      varieties: ['JS-335', 'MAUS-71', 'NRC-37', 'Pusa-16'],
+      diseases: ['Yellow Mosaic Virus', 'Pod Borer', 'Rust', 'Bacterial Pustule'],
+      tips: [
+        'Treat seeds with Rhizobium culture for nitrogen fixation',
+        'Sow at 30×10 cm spacing for optimum plant population',
+        'Critical irrigation at flowering and pod filling stages',
+        'Harvest when 95% pods turn brown'
+      ]
+    },
+    groundnut: {
+      emoji: '🥜', name: 'Groundnut',
+      season: 'Kharif (June–July) & Rabi (November–December)',
+      duration: '90–130 days',
+      soil: 'Sandy loam, well-drained soil',
+      water: '500–700 mm total water requirement',
+      temp: '25–30°C optimal temperature range',
+      varieties: ['TMV-2', 'K-6', 'GG-20', 'Kadiri-3'],
+      diseases: ['Tikka disease (Leaf spot)', 'Stem Rot', 'Root Rot', 'Bud Necrosis'],
+      tips: [
+        'Ensure proper calcium supply for pod development',
+        'Earth up rows at pegging stage for better pod formation',
+        'Avoid waterlogging — groundnut is highly sensitive',
+        'Harvest when inner pod wall turns dark'
+      ]
+    },
+    tomato: {
+      emoji: '🍅', name: 'Tomato',
+      season: 'Year-round (avoid peak summer)',
+      duration: '60–90 days after transplanting',
+      soil: 'Well-drained sandy loam, pH 6.0–7.0',
+      water: '400–600 mm total water requirement',
+      temp: '20–27°C optimal temperature range',
+      varieties: ['Pusa Ruby', 'Arka Vikas', 'NS-501', 'Rashmi'],
+      diseases: ['Early Blight', 'Late Blight', 'Tomato Yellow Leaf Curl Virus', 'Fusarium Wilt'],
+      tips: [
+        'Use drip irrigation to prevent foliar diseases',
+        'Stake plants when 30 cm tall for support',
+        'Remove lower diseased leaves immediately',
+        'Harvest when fruits are uniformly red and firm'
+      ]
+    }
+  };
+
+  // ── Disease Data ──
+  const DISEASE_DATA = {
+    blast: {
+      name: 'Leaf Blast',
+      emoji: '🍃',
+      type: 'Fungal Disease',
+      risk: 'High Risk',
+      cause: 'Magnaporthe oryzae fungus',
+      symptoms: [
+        'Diamond or spindle-shaped lesions on leaves',
+        'Spots have gray or white center with brown border',
+        'Lesions may have yellow halo around them',
+        'Affected areas dry out and die',
+        'Nodes turn black and break easily'
+      ],
+      treatment: 'Tricyclazole 75% WP @ 0.6 g/L water. Also: Isoprothiolane, Carbendazim',
+      prevention: [
+        'Use blast-resistant varieties like Improved Samba Masuri',
+        'Avoid excessive nitrogen fertilizer application',
+        'Maintain proper field spacing for air circulation',
+        'Drain field periodically to reduce leaf wetness',
+        'Apply preventive fungicide in high-humidity conditions'
+      ]
+    },
+    blight: {
+      name: 'Bacterial Leaf Blight',
+      emoji: '🌿',
+      type: 'Bacterial Disease',
+      risk: 'High Risk',
+      cause: 'Xanthomonas oryzae pv. oryzae bacteria',
+      symptoms: [
+        'Yellow to white stripes along leaf margins',
+        'Leaves turn yellow and dry from tips inward',
+        'Wilting of seedlings (Kresek phase)',
+        'Milky or opaque droplets on young leaves in morning',
+        'Leaves roll inward and dry out completely'
+      ],
+      treatment: 'Streptocycline 200 ppm + Copper Oxychloride 0.3%. Also: Kocide 3000',
+      prevention: [
+        'Use disease-free certified seeds',
+        'Avoid injuries to plants during transplanting',
+        'Do not apply excessive nitrogen',
+        'Ensure proper field drainage',
+        'Remove and destroy infected plant debris'
+      ]
+    },
+    brownspot: {
+      name: 'Brown Spot',
+      emoji: '🍂',
+      type: 'Fungal Disease',
+      risk: 'Medium Risk',
+      cause: 'Bipolaris oryzae (Cochliobolus miyabeanus) fungus',
+      symptoms: [
+        'Small oval or circular brown spots on leaves',
+        'Spots have yellow halo around brown center',
+        'Spots appear on leaf blades and leaf sheaths',
+        'Severe infection causes entire leaves to turn brown',
+        'Seeds may also show brown discoloration'
+      ],
+      treatment: 'Mancozeb 75% WP @ 2.5 g/L water. Also: Propiconazole, Tricyclazole',
+      prevention: [
+        'Ensure balanced soil nutrition — especially potassium',
+        'Treat seeds before sowing with Carbendazim',
+        'Improve soil drainage and aeration',
+        'Apply adequate potassium fertilizer',
+        'Use resistant varieties where available'
+      ]
+    },
+    hispa: {
+      name: 'Rice Hispa',
+      emoji: '🐛',
+      type: 'Insect Pest',
+      risk: 'Medium Risk',
+      cause: 'Dicladispa armigera beetle',
+      symptoms: [
+        'White irregular streaks running along the leaf',
+        'Transparent or blister-like patches on leaves',
+        'Small spiny beetles visible on underside of leaves',
+        'Leaves turn whitish and wither',
+        'Damage more severe in young crop stage'
+      ],
+      treatment: 'Chlorpyrifos 20 EC @ 2.5 ml/L water. Also: Imidacloprid, Monocrotophos',
+      prevention: [
+        'Clip and destroy affected leaves in early stage',
+        'Avoid dense planting — maintain proper spacing',
+        'Install light traps to attract and kill adult beetles',
+        'Use resistant varieties where available',
+        'Apply insecticide spray in evening hours'
+      ]
+    },
+    sheath: {
+      name: 'Sheath Blight',
+      emoji: '🌱',
+      type: 'Fungal Disease',
+      risk: 'High Risk',
+      cause: 'Rhizoctonia solani fungus',
+      symptoms: [
+        'Oval or irregular lesions on leaf sheath near waterline',
+        'Lesions are greenish-grey with brown margins',
+        'White cotton-like fungal growth (sclerotia) visible',
+        'Lesions spread upward to upper leaves',
+        'Infected tillers lodge or fall over'
+      ],
+      treatment: 'Hexaconazole 5% EC @ 2 ml/L water. Also: Validamycin, Propiconazole',
+      prevention: [
+        'Avoid excessive nitrogen fertilizer',
+        'Maintain proper plant spacing (20×15 cm)',
+        'Drain fields periodically to reduce humidity',
+        'Apply fungicide early when lesions first appear',
+        'Remove and burn infected plant debris after harvest'
+      ]
+    },
+    healthy: {
+      name: 'Healthy Rice Leaf',
+      emoji: '💚',
+      type: 'No Disease',
+      risk: 'No Risk',
+      cause: 'Good farming practices and favorable conditions',
+      symptoms: [
+        'Leaves are uniformly bright green',
+        'No spots, lesions, or discoloration anywhere',
+        'Leaf edges are smooth and completely intact',
+        'Plant stands upright with no wilting',
+        'No unusual odor or pest presence'
+      ],
+      treatment: 'No treatment needed. Continue current farming practices.',
+      prevention: [
+        'Continue regular field inspection every week',
+        'Maintain recommended fertilizer schedule',
+        'Keep irrigation at proper levels',
+        'Monitor weather for disease risk conditions',
+        'Document field history for future reference'
+      ]
+    }
+  };
+
+  // ── Open Crop Modal ──
+  function openCropModal(key) {
+    const crop = CROP_DATA[key];
+    if (!crop) return;
+    document.getElementById('cropModalTitle').textContent = crop.emoji + ' ' + crop.name;
+    document.getElementById('cropModalBody').innerHTML = `
+      <div class="modal-section">
+        <h4>📅 Season & Duration</h4>
+        <p><strong>Season:</strong> ${crop.season}</p>
+        <p style="margin-top:6px;"><strong>Duration:</strong> ${crop.duration}</p>
+      </div>
+      <div class="modal-section">
+        <h4>🌡️ Growing Conditions</h4>
+        <p><strong>Soil:</strong> ${crop.soil}</p>
+        <p style="margin-top:6px;"><strong>Water:</strong> ${crop.water}</p>
+        <p style="margin-top:6px;"><strong>Temperature:</strong> ${crop.temp}</p>
+      </div>
+      <div class="modal-section">
+        <h4>🌾 Recommended Varieties</h4>
+        <ul>${crop.varieties.map(v => `<li>${v}</li>`).join('')}</ul>
+      </div>
+      <div class="modal-section">
+        <h4>🦠 Common Diseases</h4>
+        <ul>${crop.diseases.map(d => `<li>${d}</li>`).join('')}</ul>
+      </div>
+      <div class="modal-section">
+        <h4>✅ Key Growing Tips</h4>
+        <ul>${crop.tips.map(t => `<li>${t}</li>`).join('')}</ul>
+      </div>
+    `;
+    document.getElementById('cropModal').classList.add('open');
+  }
+
+  // ── Open Disease Modal ──
+  function openDiseaseModal(key) {
+    const d = DISEASE_DATA[key];
+    if (!d) return;
+    document.getElementById('diseaseModalTitle').textContent = d.emoji + ' ' + d.name;
+    document.getElementById('diseaseModalBody').innerHTML = `
+      <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+        <span style="padding:4px 12px;border-radius:9999px;font-size:0.8rem;font-weight:600;background:#fef9c3;color:#854d0e;">${d.type}</span>
+        <span style="padding:4px 12px;border-radius:9999px;font-size:0.8rem;font-weight:600;background:#fee2e2;color:#dc2626;">${d.risk}</span>
+      </div>
+      <div class="modal-section">
+        <h4>🔬 Cause</h4>
+        <p>${d.cause}</p>
+      </div>
+      <div class="modal-section">
+        <h4>👁️ Symptoms to Look For</h4>
+        <ul>${d.symptoms.map(s => `<li>${s}</li>`).join('')}</ul>
+      </div>
+      <div class="modal-section">
+        <h4>💊 Treatment</h4>
+        <p>${d.treatment}</p>
+      </div>
+      <div class="modal-section">
+        <h4>🛡️ Prevention</h4>
+        <ul>${d.prevention.map(p => `<li>${p}</li>`).join('')}</ul>
+      </div>
+    `;
+    document.getElementById('diseaseModal').classList.add('open');
+  }
+
+  // ── Close Modal ──
+  function closeModal(id, event) {
+    if (event.target === document.getElementById(id)) {
+      document.getElementById(id).classList.remove('open');
+    }
+  }
+
+  // ── Init ──
+  loadProfileSidebar();
+</script>
+
+<!-- Chatbot -->
+<script src="/static/chatbot.js"></script>
+
+</body>
+</html>
