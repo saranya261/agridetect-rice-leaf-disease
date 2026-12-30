@@ -6,3 +6,5 @@ pillow
 pymongo
 python-dotenv
 scipy
+groq
+requests
